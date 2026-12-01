@@ -420,19 +420,22 @@ async function renderParceiros(){
 const ORDER = ["jogo","agenda","tempo","frase","parceiros"], pinned = FX.Q.get("cena");
 let si = 0, cycles = 0;
 const show = (k, dur) => { if (k === "parceiros") renderParceiros(); document.querySelectorAll(".pn").forEach(p => { p.style.setProperty("--dur", (dur/1000) + "s"); p.classList.toggle("on", p.dataset.k === k) }) };
-let vi = 0;
-/* ordem a cada volta: boas-vindas FXW7M e, logo depois, um destaque ativo (revezando entre eles, na ordem do config) */
-/* boas-vindas e destaque em sequência, sem buraco: a arte entra por cima da boas-vindas e só depois ela sai.
-   aoSair: chamado quando a última vinheta começa a sair, para a próxima tela já entrar por baixo */
-async function cadeia(bv, d, aoSair){
-  const st = $("stage");
-  if (bv && d) { const fecha = await FX.welcome(st, bv, 1920, 1080, "telao", {manter: true}); return FX.sting(st, d, 1920, 1080, "telao", {aoCobrir: fecha, aoSair}) }
-  if (bv) return FX.welcome(st, bv, 1920, 1080, "telao", {aoSair});
-  if (d) return FX.sting(st, d, 1920, 1080, "telao", {aoSair});
+/* boas-vindas e destaques em sequência, sem buraco: cada peça entra por cima da anterior e só então a anterior sai.
+   aoSair: chamado quando a última peça começa a sair, para a próxima tela já entrar por baixo */
+async function cadeia(bv, ds, aoSair){
+  const st = $("stage"), pecas = [...(bv ? [["bv", bv]] : []), ...ds.map(d => ["d", d])];
+  let fecha = null;
+  for (let i = 0; i < pecas.length; i++) {
+    const [t, x] = pecas[i], ultima = i === pecas.length - 1;
+    const o = ultima ? {aoSair} : {manter: true};
+    if (fecha) o.aoCobrir = fecha;
+    fecha = t === "bv" ? await FX.welcome(st, x, 1920, 1080, "telao", o) : await FX.sting(st, x, 1920, 1080, "telao", o);
+  }
 }
+/* a cada volta: boas-vindas e, em seguida, todos os destaques ativos, na ordem do config */
 async function vinheta(aoSair){
-  const bv = FX.cfg.boas_vindas, ds = FX.activeHighlights();
-  return cadeia(bv && bv.ativo !== false ? bv : null, ds.length ? ds[vi++ % ds.length] : null, aoSair);
+  const bv = FX.cfg.boas_vindas;
+  return cadeia(bv && bv.ativo !== false ? bv : null, FX.activeHighlights(), aoSair);
 }
 const cena = () => { const live = FX.isLive(FX.upcoming()[0]), k = pinned || (live ? "jogo" : ORDER[si]);
   return {live, k, dur: live && !pinned ? 30000 : ((FX.cfg.rotacao_seg || {})[k] || 12) * 1000} };
@@ -454,9 +457,7 @@ FX.start().then(async () => {
   renderJogo(true); renderParceiros(); renderTempo(); renderFrase(); mostrador();
   setInterval(() => { mostrador(); tickJogo(); renderJogo(); renderFrase(); if (!document.querySelector('[data-k="agenda"].on')) renderAgenda() }, 1000);
   if (FX.Q.has("destaque") || FX.Q.has("boasvindas")) { show(pinned || "jogo", 99999); await new Promise(r => setTimeout(r, 1500));
-    const ds = FX.Q.has("destaque") ? FX.activeHighlights() : [];
-    await cadeia(FX.Q.has("boasvindas") ? (FX.cfg.boas_vindas || {}) : null, ds[0]);
-    for (const d of ds.slice(1)) await cadeia(null, d) }
+    await cadeia(FX.Q.has("boasvindas") ? (FX.cfg.boas_vindas || {}) : null, FX.Q.has("destaque") ? FX.activeHighlights() : []) }
   loop();
 });
 })();

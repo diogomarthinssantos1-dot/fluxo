@@ -94,6 +94,8 @@ FX.arte = (host, d, W, H, layout, opts = {}) => new Promise(res => {
   im.decode().catch(() => null).then(() => {
     requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("on"); if (opts.aoCobrir) setTimeout(opts.aoCobrir, 1100) }));
     const dur = (d.duracao_seg || 10) * 1000;
+    /* com "manter", fica na tela até a próxima vinheta cobrir tudo (sem buraco entre elas) */
+    if (opts.manter) { setTimeout(() => res(() => el.remove()), dur); return }
     setTimeout(() => { el.classList.add("out"); if (opts.aoSair) opts.aoSair() }, dur - 450);
     setTimeout(() => { el.remove(); res() }, dur + 250);
   });
@@ -153,6 +155,8 @@ FX.sting = (host, d, W, H, layout, opts = {}) => d.tipo === "arte" ? FX.arte(hos
   Promise.all([...el.querySelectorAll("img")].map(i => i.decode().catch(() => null)).concat(pre.decode().catch(() => null))).then(() => {
     requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("on"); if (opts.aoCobrir) setTimeout(opts.aoCobrir, 1100) }));
     const dur = (d.duracao_seg || 8) * 1000;
+    /* com "manter", fica na tela até a próxima vinheta cobrir tudo (sem buraco entre elas) */
+    if (opts.manter) { setTimeout(() => res(() => el.remove()), dur); return }
     setTimeout(() => { el.classList.add("out"); if (opts.aoSair) opts.aoSair() }, dur - 450);
     setTimeout(() => { el.remove(); res() }, dur + 250);
   });
