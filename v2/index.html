@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telão Fluxo W7M · v2</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* Telão 1920x1080. Base papel com blocos pretos; cor só em símbolos, logos e tempo.
+   Esquerda: sanfona com 5 módulos (FX-01..05). Direita: mostrador de metal fixo (hora, tempo agora, próximo jogo). */
+:root{--W:1920px;--mc:300px;--sp:64px;--n:5;--open:calc(var(--W) - var(--mc) - (var(--n) - 1) * var(--sp));--pad:48px}
+#acc{position:absolute;left:0;top:0;bottom:0;right:var(--mc);display:flex}
+.pn{position:relative;height:100%;width:var(--sp);flex:none;overflow:hidden;transition:width 1.1s var(--ease);box-shadow:inset 1px 0 0 rgba(14,13,16,.14)}
+.pn.on{width:var(--open)}
+
+/* lombadas */
+.spine{position:absolute;top:0;bottom:0;left:0;width:var(--sp);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:36px 0 32px;transition:opacity .45s}
+.pn.on .spine{opacity:0}.pn:not(.on) .spine{transition-delay:.5s}
+.vt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.spine .vt{font-family:var(--f-mono);font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+.spine .vt b{font-family:var(--f-display);font-weight:800;font-size:36px;letter-spacing:-.04em;margin-top:14px}
+.spine .foot{display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:-.03em}
+.spine .foot .wi,.spine .foot .ic,.spine .foot .ci{font-size:40px}
+
+/* módulo aberto */
+.inner{position:absolute;top:0;left:0;width:var(--open);height:100%;padding:34px var(--pad) 0;opacity:0;transition:opacity .35s}
+.pn.on .inner{opacity:1;transition-delay:.3s}
+.meta{display:flex;justify-content:space-between;align-items:center;height:30px;font-family:var(--f-mono);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase}
+.meta b{font-weight:800;margin-right:14px}
+.meta .r{display:flex;align-items:center;gap:14px;color:var(--dim)}
+.prog{position:relative;height:2px;margin-top:10px;background:var(--rule)}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--fxa)}
+.pn.on .prog i{width:100%;transition:width var(--dur,12s) linear .3s}
+.idx{margin-top:26px;font-weight:800;font-size:120px;line-height:.78;letter-spacing:-.06em}
+.idx small{font-size:.3em;letter-spacing:-.02em;vertical-align:top;margin-right:.08em;color:var(--fxa)}
+.lbl{font-family:var(--f-mono);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.giant{position:absolute;left:var(--pad);right:var(--pad);bottom:-.02em;font-weight:800;line-height:.74;letter-spacing:-.055em;text-transform:uppercase;overflow:hidden;white-space:nowrap}
+.giant .gw{display:inline-block}
+.kick{position:absolute;left:var(--pad);font-family:var(--f-mono);font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.head{position:absolute;left:420px;top:112px;font-weight:800;font-size:28px;line-height:1.12;text-transform:uppercase}
+.head span{display:block}.head .d{color:var(--dim)}
+
+@keyframes rv{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(105%)}to{transform:none}}
+@keyframes win{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes kb{from{transform:scale(1.1)}to{transform:scale(1)}}
+.pn.on .rv{animation:rv .8s var(--ease-out) both;animation-delay:calc(.5s + var(--d,0) * 90ms)}
+.pn.on .giant .gw{animation:up 1s var(--ease-out) both;animation-delay:.55s}
+.pn.on .win{animation:win 1.1s var(--ease) both;animation-delay:.35s}
+.pn.on .win img.ph{animation:kb 18s linear both}
+
+/* ===== FX-01 JOGO ===== */
+.jg .mlogo{display:block;height:64px;width:auto;max-width:280px;object-fit:contain;object-position:left center;margin-top:34px}
+.jg .tags{margin-top:20px;font-weight:800;font-size:28px;line-height:1.15;text-transform:uppercase}
+.jg .tags .d{display:block;color:var(--dim)}
+.jg .when{display:block;margin-top:6px}
+.cd{position:absolute;left:var(--pad);top:500px}
+.cd .lbl{display:flex;align-items:center;gap:10px}
+.cd .n{display:block;margin-top:10px;font-weight:800;font-size:104px;line-height:.86;letter-spacing:-.05em}
+.cd .lv{display:none;align-items:center;gap:22px;font-weight:800;font-size:96px;line-height:.86;letter-spacing:-.05em;color:var(--pink)}
+.cd .lv .led{width:34px;height:34px}
+.is-live .cd .n{display:none}.is-live .cd .lv{display:flex}
+.is-live .giant{color:var(--pink)}
+.win{position:absolute;right:var(--pad);top:100px;width:700px;height:520px;overflow:hidden;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+.win.has-ph{border:0}
+.win .photos{position:absolute;inset:0;display:flex;gap:4px}
+.win .photos img{flex:1;min-width:0;height:100%;object-fit:cover;object-position:50% 18%}
+.vscard{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;padding:0 34px}
+.vscard::before,.vscard::after{content:"";position:absolute;background:var(--rule)}
+.vscard::before{left:0;right:0;top:50%;height:1px}.vscard::after{top:0;bottom:0;left:50%;width:1px}
+.vscard .side{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:22px;width:260px}
+.vscard .side .tile,.vscard .side .mono-badge,.vscard .side>img{width:220px;height:220px}
+.vscard .side .mono-badge{font-size:88px;background:var(--sf1)}
+.vscard .side span{font-family:var(--f-mono);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;text-align:center;background:var(--sf1);padding:0 8px}
+.vscard .x{position:relative;z-index:1;font-weight:800;font-size:56px;letter-spacing:-.04em;background:var(--sf1);padding:6px 10px}
+.win .chip{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--sf1)}
+.win .chip .tile,.win .chip img,.win .chip .mono-badge{width:72px;height:72px}
+.win .chip .mono-badge{font-size:28px}
+.win .chip b{font-weight:800;font-size:26px}
+.win .qr{position:absolute;right:0;top:0;background:#fff;padding:12px;color:var(--ink);text-align:center}
+.win .qr .q,.win .qr .q img,.win .qr .q canvas{width:150px;height:150px;display:block}
+.win .qr small{display:block;margin-top:6px;font-family:var(--f-mono);font-weight:800;font-size:12px;letter-spacing:.08em}
+.jg .kick{bottom:262px}
+
+/* ===== FX-02 AGENDA ===== */
+.rows{position:absolute;left:var(--pad);right:var(--pad);top:250px}
+.row{display:grid;grid-template-columns:40px 150px 128px 110px minmax(0,1fr) 76px 150px;align-items:center;column-gap:20px;height:100px;border-top:2px solid var(--rule)}
+.row:last-child{border-bottom:2px solid var(--rule)}
+.row .no{font-family:var(--f-mono);font-weight:700;font-size:17px;color:var(--dim)}
+.row .dt{display:flex;flex-direction:column;gap:6px}
+.row .dt i{font-style:normal;font-family:var(--f-mono);font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--dim)}
+.row .big{font-weight:800;font-size:42px;line-height:.9;letter-spacing:-.04em}
+.row .mlogo{height:42px;width:auto;max-width:110px;object-fit:contain;object-position:left center}
+.row .mt{min-width:0}
+.row .mt i{display:block;font-style:normal;font-family:var(--f-mono);font-weight:700;font-size:14px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+.row .mt b{display:block;font-weight:800;font-size:42px;line-height:.95;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tile,.row .mono-badge{width:72px;height:72px}
+.row .mono-badge{font-size:24px}
+.row .rel{justify-self:end;font-family:var(--f-mono);font-weight:700;font-size:17px;letter-spacing:.04em;text-align:right}
+.row.first{box-shadow:inset 4px 0 0 var(--pink);margin:0 -16px;padding:0 16px}
+.row.first .no{display:flex;align-items:center}
+.row.first .no .led{width:14px;height:14px}
+.row.first .rel{color:var(--pink)}
+.ag .giant{font-size:230px}
+
+/* ===== FX-03 TEMPO ===== */
+.wx-hero{position:absolute;left:var(--pad);top:240px;display:flex;align-items:center;gap:18px}
+.wx-hero .wi{font-size:230px}
+.wx-hero .t{font-weight:800;font-size:210px;line-height:.78;letter-spacing:-.07em}
+.wx-cond{position:absolute;left:var(--pad);top:500px;width:640px}
+.wx-cond b{display:block;font-weight:800;font-size:40px;line-height:1;letter-spacing:-.03em;text-transform:uppercase}
+.wx-cond .lbl{display:block;margin-top:12px;color:var(--fg)}
+.stats{position:absolute;right:var(--pad);top:100px;width:620px;display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--rule)}
+.st{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:14px 0;border-bottom:2px solid var(--rule)}
+.st .ci{grid-row:span 2;font-size:44px}
+.st .lbl{font-size:13px}
+.st b{font-weight:800;font-size:40px;line-height:.95;letter-spacing:-.04em}
+.st b small{font-size:.45em;letter-spacing:0;margin-left:5px}
+.days{position:absolute;right:var(--pad);top:330px;width:620px}
+.dy{display:grid;grid-template-columns:120px 56px 1fr auto;align-items:center;gap:14px;height:56px;border-bottom:2px solid var(--rule)}
+.dy .lbl{color:var(--fg);font-size:16px}
+.dy .wi{font-size:44px}
+.dy b{font-weight:800;font-size:32px;letter-spacing:-.04em}
+.dy b i{font-style:normal;color:var(--dim)}
+.dy small{font-family:var(--f-mono);font-weight:700;font-size:15px;display:flex;gap:4px;align-items:center}
+.dy small .ci{font-size:16px}
+.hours{position:absolute;left:var(--pad);right:var(--pad);top:620px;display:grid;grid-template-columns:repeat(8,1fr);border-top:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+.hr{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0;border-left:2px solid var(--rule)}
+.hr:first-child{border-left:0}
+.hr .lbl{color:var(--fg);font-size:15px}
+.hr .wi{font-size:62px}
+.hr b{font-weight:800;font-size:36px;letter-spacing:-.04em;line-height:1}
+.hr small{font-family:var(--f-mono);font-weight:700;font-size:14px;display:flex;align-items:center;gap:4px}
+.hr small .ci{font-size:14px}
+.tp .giant{font-size:220px}
+
+/* ===== FX-04 FRASE ===== */
+.fr .qm{position:absolute;left:calc(var(--pad) - 8px);top:150px;font-family:var(--f-serif);font-size:420px;line-height:.7;color:var(--fxa)}
+.fr .qt{position:absolute;left:var(--pad);right:var(--pad);top:280px;height:620px;display:flex;align-items:center}
+.fr .qt p{margin:0;font-family:var(--f-serif);font-weight:400;line-height:1.02;letter-spacing:-.012em;color:var(--fg)}
+.fr .by{position:absolute;left:var(--pad);right:var(--pad);bottom:64px;display:flex;align-items:center;gap:22px}
+.fr .by i{display:block;width:64px;height:4px;background:var(--fxa)}
+.fr .by b{font-weight:800;font-size:40px;letter-spacing:-.03em;text-transform:uppercase}
+.fr .by span{font-family:var(--f-mono);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+
+/* ===== FX-05 PARCEIROS =====
+   Composição livre: cada logo tem tamanho óptico (mesma área visual, ajustável por "escala")
+   e posição ("pos": canto superior esquerdo em % da área) no config. Entram um a um, como escalação, e flutuam de leve. */
+.cst{position:absolute;left:var(--pad);right:var(--pad);top:262px;bottom:64px}
+.cst .pt{position:absolute;left:0;top:0}
+.cst .pt .fl{position:relative;width:100%;height:100%;animation:flt var(--ft,7s) ease-in-out var(--fd,0s) infinite alternate}
+.cst .pt img{display:block;width:100%;height:100%;object-fit:contain}
+.cst .pt .no{position:absolute;right:100%;top:-4px;margin-right:16px;font-family:var(--f-mono);font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--dim);white-space:nowrap}
+.cst .pt .no::after{content:"";display:block;width:100%;height:2px;margin-top:6px;background:var(--fxa);transform-origin:left;transform:scaleX(0)}
+.pn.on .cst .pt{animation:stamp .62s cubic-bezier(.18,1.35,.4,1) both;animation-delay:calc(.75s + var(--i) * 170ms)}
+.pn.on .cst .pt .no::after{animation:ln .5s var(--ease-out) both;animation-delay:calc(1s + var(--i) * 170ms)}
+@keyframes stamp{0%{opacity:0;transform:var(--tr) scale(1.24)}60%{opacity:1}100%{opacity:1;transform:var(--tr) scale(1)}}
+@keyframes ln{to{transform:scaleX(1)}}
+@keyframes flt{from{transform:translate(calc(var(--fx,0) * -1px),-5px)}to{transform:translate(calc(var(--fx,0) * 1px),5px)}}
+
+/* ===== MOSTRADOR (metal) ===== */
+#mc{position:absolute;right:0;top:0;bottom:0;width:var(--mc);padding:30px 30px 28px;display:flex;flex-direction:column;z-index:10;border-left:1px solid rgba(0,0,0,.35)}
+#mc .screw.a{left:12px;top:12px}#mc .screw.b{right:12px;top:12px}#mc .screw.c{left:12px;bottom:12px}#mc .screw.d{right:12px;bottom:12px}
+#mc .top{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+#mc .top img{width:46px;height:46px}
+#mc .top .lbl{font-size:12px;line-height:1.5;text-align:right}
+#mc .clk{margin-top:30px;font-weight:800;font-size:176px;line-height:.8;letter-spacing:-.065em;color:#151517}
+#mc .clk span{display:block}
+#mc .groove{margin-top:18px}
+#mc .date{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+#mc .date b{font-weight:800;font-size:30px;letter-spacing:-.03em}
+#mc hr{border:0;height:2px;margin:22px 0;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.6))}
+#mc .now{display:flex;align-items:center;gap:10px}
+#mc .now .wi{font-size:104px}
+#mc .now b{font-weight:800;font-size:84px;letter-spacing:-.07em;line-height:.8}
+#mc .cond{margin-top:12px;font-weight:800;font-size:20px;letter-spacing:-.01em;text-transform:uppercase}
+#mc .sub{margin-top:6px;font-size:12px}
+#mc .hrs{margin-top:16px;display:flex;flex-direction:column}
+#mc .h{display:grid;grid-template-columns:48px 40px 1fr auto;align-items:center;gap:8px;height:40px;border-top:1px solid rgba(0,0,0,.14)}
+#mc .h .wi{font-size:32px}
+#mc .h b{font-weight:800;font-size:22px;letter-spacing:-.03em}
+#mc .h .lbl{font-size:13px}
+#mc .nx{margin-top:auto;padding-top:16px}
+#mc .nx .lbl{display:flex;align-items:center;gap:8px}
+#mc .nx b{display:block;margin-top:8px;font-weight:800;font-size:40px;letter-spacing:-.04em;line-height:.9}
+#mc .nx span{display:block;margin-top:6px;font-weight:800;font-size:18px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mc .lbl{color:rgba(18,18,20,.62)}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+  <div id="acc">
+    <section class="pn s-paper jg" data-k="jogo">
+      <div class="spine"><div class="vt">FX-01 · Jogo<b id="sp-j">--:--</b></div><div class="foot" id="sp-jf"></div></div>
+      <div class="inner">
+        <div class="meta"><div><b>FX-01</b>Próximo jogo</div><div class="r"><span>01 / 05</span></div></div><div class="prog"><i></i></div>
+        <div class="idx rv"><small>FX</small>01</div>
+        <img class="mlogo rv" style="--d:1" id="j-ml" alt="" hidden>
+        <div class="tags rv" style="--d:1"><span id="j-t1"></span><span class="d" id="j-t2"></span><span class="when" id="j-t3"></span></div>
+        <div class="cd rv" id="j-cdw" style="--d:2"><span class="lbl"><span class="led"></span><span id="j-cdl">Começa em</span></span><span class="n tnum" id="j-cd">00:00:00</span><span class="lv"><span class="led"></span>AO VIVO</span></div>
+        <div class="win" id="j-win"></div>
+        <div class="kick rv" style="--d:3" id="j-kick">VS.</div>
+        <div class="giant"><span class="gw" id="j-giant"></span></div>
+      </div>
+    </section>
+    <section class="pn s-stone ag" data-k="agenda">
+      <div class="spine"><div class="vt">FX-02 · Agenda<b id="sp-a">0</b></div><div class="foot" id="sp-af"></div></div>
+      <div class="inner">
+        <div class="meta"><div><b>FX-02</b>Agenda competitiva</div><div class="r"><span>02 / 05</span></div></div><div class="prog"><i></i></div>
+        <div class="idx rv"><small>FX</small>02</div>
+        <div class="head rv" style="--d:1"><span>Na sequência</span><span class="d" id="a-sub"></span></div>
+        <div class="rows" id="a-rows"></div>
+        <div class="giant"><span class="gw">Agenda</span></div>
+      </div>
+    </section>
+    <section class="pn s-paper tp" data-k="tempo">
+      <div class="spine"><div class="vt">FX-03 · Tempo</div><div class="foot"><span id="sp-ti"></span><span id="sp-t">--°</span></div></div>
+      <div class="inner">
+        <div class="meta"><div><b>FX-03</b>Tempo · <span id="t-loc">Lapa, São Paulo</span></div><div class="r"><span id="t-upd"></span><span>03 / 05</span></div></div><div class="prog"><i></i></div>
+        <div class="idx rv"><small>FX</small>03</div>
+        <div class="wx-hero rv" style="--d:1"><span id="t-ic"></span><span class="t tnum" id="t-temp">--°</span></div>
+        <div class="wx-cond rv" style="--d:2"><b id="t-cond">--</b><span class="lbl" id="t-sub"></span></div>
+        <div class="stats rv" style="--d:2" id="t-stats"></div>
+        <div class="days rv" style="--d:3" id="t-days"></div>
+        <div class="hours rv" style="--d:4" id="t-hours"></div>
+        <div class="giant"><span class="gw" id="t-giant">Tempo</span></div>
+      </div>
+    </section>
+    <section class="pn s-black fr" data-k="frase">
+      <div class="spine"><div class="vt">FX-04 · Frase do dia</div><div class="foot" id="sp-ff"></div></div>
+      <div class="inner">
+        <div class="meta"><div><b>FX-04</b>Frase do dia</div><div class="r"><span id="f-date"></span><span>04 / 05</span></div></div><div class="prog"><i></i></div>
+        <div class="qm rv">“</div>
+        <div class="qt rv" style="--d:1"><p id="f-q"></p></div>
+        <div class="by rv" style="--d:3"><i></i><b id="f-a"></b><span id="f-p"></span></div>
+      </div>
+    </section>
+    <section class="pn s-stone pc" data-k="parceiros">
+      <div class="spine"><div class="vt">FX-05 · Parceiros</div><div class="foot" id="sp-pf"></div></div>
+      <div class="inner">
+        <div class="meta"><div><b>FX-05</b>Parceiros</div><div class="r"><span>05 / 05</span></div></div><div class="prog"><i></i></div>
+        <div class="idx rv"><small>FX</small>05</div>
+        <div class="head rv" style="--d:1"><span>Quem joga</span><span class="d">com a gente</span></div>
+        <div class="cst" id="p-cst"></div>
+      </div>
+    </section>
+  </div>
+
+  <aside id="mc" class="metal">
+    <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+    <div class="top"><img src="img/fx/escudo-fluxo-positivo.png" alt="Fluxo W7M"><span class="lbl engr">Fluxo W7M<br><span id="m-loc">Lapa · SP</span></span></div>
+    <div class="clk tnum"><span id="m-h">--</span><span id="m-m">--</span></div>
+    <div class="groove"><i id="m-s"></i></div>
+    <div class="date"><span class="lbl engr" id="m-dw"></span><b class="engr" id="m-d"></b></div>
+    <hr>
+    <div class="now"><span id="m-ic"></span><b class="tnum engr" id="m-t">--°</b></div>
+    <div class="cond engr" id="m-c"></div>
+    <div class="sub lbl engr" id="m-sub"></div>
+    <div class="hrs" id="m-hrs"></div>
+    <div class="nx" id="m-nx"></div>
+  </aside>
+</div></div>
+
+<script src="shared/icons.js"></script>
+<script src="config.js"></script>
+<script src="frases.js"></script>
+<script src="../logos/times.js"></script>
+<script src="shared/core.js"></script>
+<script src="shared/sting.js"></script>
+<script src="shared/welcome.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const {esc, pad, hm, icon} = FX;
+FX.stage(1920, 1080);
+const OPEN = 1920 - 300 - 4*64, PAD = 48, INNER_W = OPEN - 2*PAD;
+$("sp-af").innerHTML = icon("calendar-dots"); $("sp-pf").innerHTML = icon("handshake");
+$("sp-ff").innerHTML = `<svg class="ci" viewBox="0 0 256 256" style="fill:var(--fxa)">${FX_ICONS.quotes}</svg>`;
+
+const tile = (lg, name, cls="") => lg ? `<div class="tile ${lg.fundo} ${cls}"><img src="${lg.src}" alt=""></div>` : `<div class="mono-badge ${cls}">${esc(FX.initials(name))}</div>`;
+const SHORT = c => ({0:"Céu limpo",1:"Sol",2:"Sol e nuvens",3:"Nublado",45:"Neblina",48:"Neblina",51:"Garoa",53:"Garoa",55:"Garoa",61:"Chuva",63:"Chuva",65:"Chuva forte",80:"Pancadas",81:"Pancadas",82:"Temporal",95:"Tempestade",96:"Tempestade",99:"Tempestade"}[c] || "Tempo");
+
+/* ---------- mostrador ---------- */
+function mostrador(){
+  const n = FX.now(), w = FX.weather;
+  $("m-h").textContent = pad(n.getHours()); $("m-m").textContent = pad(n.getMinutes());
+  $("m-s").style.width = (n.getSeconds() / 59 * 100) + "%";
+  $("m-dw").textContent = FX.DIAS_LONGO[n.getDay()]; $("m-d").textContent = `${pad(n.getDate())} ${FX.MESES[n.getMonth()]}`;
+  $("m-loc").textContent = (FX.cfg.local && FX.cfg.local.curto) || "Lapa · SP";
+  if (w) {
+    const c = FX.wmo(w.code, w.day), k = w.code + "/" + w.day;
+    if ($("m-ic").dataset.k !== k) { $("m-ic").innerHTML = FX.wicon(w.code, w.day); $("m-ic").dataset.k = k }
+    $("m-t").textContent = Math.round(w.temp) + "°"; $("m-c").textContent = c.label;
+    $("m-sub").textContent = `Máx ${Math.round(w.max)}° · Mín ${Math.round(w.min)}° · Chuva ${w.rainToday ?? 0}%`;
+    const hh = w.hours.slice(0,4).map(h => `<div class="h"><span class="lbl engr">${pad(h.h)}H</span>${FX.wicon(h.code, h.day)}<b class="tnum engr">${Math.round(h.temp)}°</b><span class="lbl engr">${h.rain ?? 0}%</span></div>`).join("");
+    if ($("m-hrs").dataset.k !== hh) { $("m-hrs").innerHTML = hh; $("m-hrs").dataset.k = hh }
+  }
+  const g = FX.upcoming()[0];
+  let nx = "";
+  if (g) {
+    const live = FX.isLive(g);
+    nx = `<span class="lbl engr">${live ? '<span class="led"></span>Ao vivo agora' : "Próximo jogo"}</span><b class="tnum engr">${live ? "AO VIVO" : (FX.dayLabel(g.t) === "HOJE" ? hm(g.t) : FX.dayLabel(g.t))}</b><span class="engr">${esc(g.vs ? "vs " + g.opp : g.opp)}</span>`;
+  }
+  if ($("m-nx").dataset.k !== nx) { $("m-nx").innerHTML = nx; $("m-nx").dataset.k = nx }
+}
+
+/* ---------- FX-01 jogo ---------- */
+let jKey = "";
+async function renderJogo(force){
+  const g = FX.upcoming()[0], pn = document.querySelector('[data-k="jogo"]'), live = FX.isLive(g);
+  pn.classList.toggle("is-live", live);
+  const key = g ? g.id + (live ? "L" : "") : "none"; if (key === jKey && !force) return; jKey = key;
+  if (!g) { $("j-cdw").style.visibility = "hidden"; $("j-t1").textContent = "Agenda"; $("j-t2").textContent = "Novos jogos em breve"; $("j-t3").textContent = ""; $("j-ml").hidden = true; $("j-kick").textContent = ""; $("j-giant").textContent = "Em breve"; $("j-win").innerHTML = ""; FX.fit($("j-giant"), INNER_W, 300); return }
+  $("j-cdw").style.visibility = "";
+  const team = FX.team(g.mod);
+  const ml = $("j-ml"); ml.hidden = true; ml.onload = () => { ml.hidden = false; $("j-t1").hidden = true }; ml.onerror = () => { ml.hidden = true; $("j-t1").hidden = false }; ml.src = FX.modLogo(g.mod);
+  $("j-t1").textContent = g.mod; $("j-t2").textContent = g.camp || team; $("j-t3").textContent = `${FX.dayLabel(g.t)} · ${hm(g.t)}`;
+  $("sp-j").textContent = hm(g.t);
+  $("j-kick").textContent = g.vs ? `${team} vs.` : team;
+  $("j-giant").textContent = g.opp; FX.fit($("j-giant"), INNER_W, 300, 110);
+  const opp = g.vs ? await FX.oppLogo(g.opp, g.mod) : await FX.campLogo(g);
+  $("sp-jf").innerHTML = opp ? `<img src="${opp.src}" alt="" style="width:44px;height:44px;object-fit:contain">` : "";
+  const photos = ((FX.cfg.fotos || {})[g.mod] || []).slice(0,3), crest = FX.crest(g.mod);
+  const win = $("j-win");
+  win.classList.toggle("has-ph", !!photos.length);
+  if (photos.length) win.innerHTML = `<div class="photos">${photos.map(p => `<img class="ph" src="${FX.url(p)}" alt="">`).join("")}</div><div class="chip">${FX.crestImg(g.mod)}${g.vs ? `<b>VS</b>${tile(opp, g.opp)}` : ""}</div>`;
+  else win.innerHTML = g.vs
+    ? `<div class="vscard"><div class="side">${FX.crestImg(g.mod)}<span>${esc(team)}</span></div><div class="x">VS</div><div class="side">${tile(opp, g.opp)}<span>${esc(g.opp)}</span></div></div>`
+    : `<div class="vscard" style="grid-template-columns:1fr 1fr"><div class="side">${FX.crestImg(g.mod)}<span>${esc(team)}</span></div><div class="side">${opp ? tile(opp, "") : ""}<span>${esc(g.camp || g.opp)}</span></div></div>`;
+  if (live && g.live && window.QRCode) { const b = document.createElement("div"); b.className = "qr"; b.innerHTML = `<div class="q"></div><small>ASSISTA A LIVE</small>`; win.appendChild(b); try { new QRCode(b.firstChild, {text:g.live, width:150, height:150, colorDark:"#0e0d10", colorLight:"#ffffff"}) } catch(e) { b.remove() } }
+}
+function tickJogo(){
+  const g = FX.upcoming()[0]; if (!g) return;
+  if (FX.isLive(g)) { $("j-cdl").textContent = `Começou ${hm(g.t)} · até ${hm(g.end)}`; return }
+  $("j-cdl").textContent = "Começa em"; $("j-cd").textContent = FX.countdown(g.t - FX.now()).big;
+}
+
+/* ---------- FX-02 agenda ---------- */
+let aKey = "";
+async function renderAgenda(){
+  const all = FX.upcoming(), up = all.slice(0,5), key = up.map(g => g.id).join("|");
+  $("sp-a").textContent = pad(all.length); $("a-sub").textContent = all.length ? `${pad(all.length)} jogos marcados` : "sem jogos marcados";
+  if (key === aKey) { up.forEach((g,i) => { const r = document.querySelectorAll("#a-rows .rel")[i]; const t = FX.isLive(g) ? "● AO VIVO" : FX.relative(g.t); if (r && r.textContent !== t) r.textContent = t }); return }
+  aKey = key;
+  const logos = await Promise.all(up.map(g => g.vs ? FX.oppLogo(g.opp, g.mod) : FX.campLogo(g)));
+  $("a-rows").innerHTML = up.map((g,i) => `
+    <div class="row rv ${i===0?"first":""}" style="--d:${i+2}">
+      <span class="no">${i===0 ? '<span class="led"></span>' : pad(i+1)}</span>
+      <span class="dt"><i>${FX.DIAS[g.t.getDay()]}</i><span class="big tnum">${pad(g.t.getDate())}.${pad(g.t.getMonth()+1)}</span></span>
+      <span class="big tnum">${hm(g.t)}</span>
+      <img class="mlogo" src="${FX.modLogo(g.mod)}" alt="" onerror="this.outerHTML='<span class=lbl>${esc(g.mod)}</span>'">
+      <span class="mt"><i>${esc(g.mod)}${g.camp ? " · " + esc(g.camp) : ""}</i><b>${esc(g.vs ? "vs. " + g.opp : g.opp)}</b></span>
+      ${g.vs ? tile(logos[i], g.opp) : (logos[i] ? tile(logos[i], "") : "<span></span>")}
+      <span class="rel">${FX.isLive(g) ? "● AO VIVO" : FX.relative(g.t)}</span>
+    </div>`).join("") || `<div class="row"><span></span><span class="lbl" style="grid-column:2/-1">Nenhum jogo no calendário. Novos jogos em breve.</span></div>`;
+}
+
+/* ---------- FX-03 tempo ---------- */
+let tKey = "";
+function renderTempo(){
+  const w = FX.weather; if (!w) return;
+  const k = JSON.stringify([w.at, w.code, w.temp]); if (k === tKey) return; tKey = k;
+  const c = FX.wmo(w.code, w.day);
+  $("t-loc").textContent = (FX.cfg.local && FX.cfg.local.nome) || "Lapa, São Paulo";
+  $("t-upd").textContent = w.cache ? `leitura das ${String(w.at).slice(11,16)}` : `atualizado ${String(w.at).slice(11,16)}`;
+  $("t-ic").innerHTML = FX.wicon(w.code, w.day); $("t-temp").textContent = Math.round(w.temp) + "°";
+  $("sp-ti").innerHTML = FX.wicon(w.code, w.day); $("sp-t").textContent = Math.round(w.temp) + "°";
+  $("t-cond").textContent = c.label; $("t-sub").textContent = `Sensação ${Math.round(w.feels)}° · Máx ${Math.round(w.max)}° · Mín ${Math.round(w.min)}°`;
+  const st = [["umbrella-simple","c-rain","Chuva hoje",`${w.rainToday ?? 0}<small>%</small>`],["drop","c-hum","Umidade",`${Math.round(w.hum)}<small>%</small>`],
+    ["wind","c-wind","Vento",`${Math.round(w.wind)}<small>KM/H ${FX.windDir(w.windDeg)}</small>`],["sun-dim","c-uv","Índice UV",`${Math.round(w.uv ?? 0)}<small>MÁX ${Math.round(w.uvMax ?? 0)}</small>`],
+    ["sun-horizon","c-sun","Nascer do sol",w.sunrise],["moon-stars","c-dusk","Pôr do sol",w.sunset]];
+  $("t-stats").innerHTML = st.map(([i,col,l,v]) => `<div class="st">${FX.cicon(i,col)}<span class="lbl">${l}</span><b class="tnum">${v}</b></div>`).join("");
+  $("t-days").innerHTML = w.days.slice(1,5).map(d => { const dt = new Date(d.date + "T12:00:00"); return `<div class="dy"><span class="lbl">${FX.DIAS[dt.getDay()]} ${pad(dt.getDate())}</span>${FX.wicon(d.code,1)}<b class="tnum">${Math.round(d.max)}° <i>${Math.round(d.min)}°</i></b><small>${FX.cicon("drop","c-rain")}${d.rain ?? 0}%</small></div>` }).join("");
+  $("t-hours").innerHTML = w.hours.map(h => `<div class="hr"><span class="lbl">${pad(h.h)}H</span>${FX.wicon(h.code, h.day)}<b class="tnum">${Math.round(h.temp)}°</b><small>${FX.cicon("drop","c-rain")}${h.rain ?? 0}%</small></div>`).join("");
+  $("t-giant").textContent = SHORT(w.code); FX.fit($("t-giant"), INNER_W, 220, 100);
+}
+
+/* ---------- FX-04 frase ---------- */
+let fKey = "";
+function renderFrase(){
+  const f = FX.fraseDoDia(), n = FX.now(); if (!f) return;
+  $("f-date").textContent = `${pad(n.getDate())}.${pad(n.getMonth()+1)}`;
+  if (f.texto === fKey) return; fKey = f.texto;
+  const p = $("f-q"); p.textContent = f.texto; $("f-a").textContent = f.autor; $("f-p").textContent = f.papel || "";
+  let size = 132; p.style.fontSize = size + "px";
+  while (size > 48 && (p.scrollHeight > 600 || p.scrollWidth > INNER_W)) { size -= 4; p.style.fontSize = size + "px" }
+}
+
+/* ---------- FX-05 parceiros ---------- */
+/* proporção de cada logo (guardada); se a imagem demorar ou não informar tamanho, usa 3:1 em vez de sumir com o logo */
+const AR = new Map();
+const aspect = src => AR.has(src) ? Promise.resolve(AR.get(src)) : new Promise(r => {
+  const im = new Image(), done = v => { if (v) AR.set(src, v); r(v) };
+  const to = setTimeout(() => done(3), 4000);
+  im.onload = () => { clearTimeout(to); done(im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 3) };
+  im.onerror = () => { clearTimeout(to); done(0) };
+  im.src = src;
+});
+async function renderParceiros(){
+  const box = $("p-cst"), W = box.clientWidth, H = box.clientHeight;
+  const ps = (FX.cfg.parceiros || []).filter(p => p.logo);
+  const ars = await Promise.all(ps.map(p => aspect(FX.url(p.logo))));
+  const A = FX.cfg.parceiros_area || 26000, n = ps.length, rows = Math.ceil(n / 3);
+  box.innerHTML = ps.map((p, i) => {
+    if (!ars[i]) return "";
+    const ar = ars[i], a = A * (p.escala || 1);
+    let w = Math.sqrt(a * ar), h = w / ar;
+    if (w > W * .42) { w = W * .42; h = w / ar }
+    let cx, cy;
+    if (p.pos) { cx = p.pos[0] / 100 * W + w / 2; cy = p.pos[1] / 100 * H + h / 2 }
+    else { const r = Math.floor(i / 3), c = i % 3, inRow = Math.min(3, n - r * 3); cx = W * ((c + .5) / inRow) + (r % 2 ? 60 : -40); cy = H * ((r + .5) / rows) + (c % 2 ? 28 : -18) }
+    const x = Math.round(Math.max(0, Math.min(W - w, cx - w / 2))), y = Math.round(Math.max(0, Math.min(H - h, cy - h / 2)));
+    const ft = (6 + (i * 1.7) % 3).toFixed(1), fd = (-(i * 2.3) % 5).toFixed(1), fx = (i % 3) - 1;
+    return `<div class="pt" style="--i:${i};--tr:translate(${x}px,${y}px);transform:var(--tr);width:${Math.round(w)}px;height:${Math.round(h)}px"><div class="fl" style="--ft:${ft}s;--fd:${fd}s;--fx:${fx * 3}"><img class="wlogo" src="${FX.url(p.logo)}" alt="${esc(p.nome)}"></div><span class="no">${pad(i + 1)}</span></div>`;
+  }).join("");
+}
+
+/* ---------- rotação ---------- */
+const ORDER = ["jogo","agenda","tempo","frase","parceiros"], pinned = FX.Q.get("cena");
+let si = 0, cycles = 0;
+const show = (k, dur) => { if (k === "parceiros") renderParceiros(); document.querySelectorAll(".pn").forEach(p => { p.style.setProperty("--dur", (dur/1000) + "s"); p.classList.toggle("on", p.dataset.k === k) }) };
+let vi = 0;
+/* ordem a cada volta: boas-vindas FXW7M e, logo depois, um destaque ativo (revezando entre eles, na ordem do config) */
+/* boas-vindas e destaque em sequência, sem buraco: a arte entra por cima da boas-vindas e só depois ela sai.
+   aoSair: chamado quando a última vinheta começa a sair, para a próxima tela já entrar por baixo */
+async function cadeia(bv, d, aoSair){
+  const st = $("stage");
+  if (bv && d) { const fecha = await FX.welcome(st, bv, 1920, 1080, "telao", {manter: true}); return FX.sting(st, d, 1920, 1080, "telao", {aoCobrir: fecha, aoSair}) }
+  if (bv) return FX.welcome(st, bv, 1920, 1080, "telao", {aoSair});
+  if (d) return FX.sting(st, d, 1920, 1080, "telao", {aoSair});
+}
+async function vinheta(aoSair){
+  const bv = FX.cfg.boas_vindas, ds = FX.activeHighlights();
+  return cadeia(bv && bv.ativo !== false ? bv : null, ds.length ? ds[vi++ % ds.length] : null, aoSair);
+}
+const cena = () => { const live = FX.isLive(FX.upcoming()[0]), k = pinned || (live ? "jogo" : ORDER[si]);
+  return {live, k, dur: live && !pinned ? 30000 : ((FX.cfg.rotacao_seg || {})[k] || 12) * 1000} };
+let aberta = null;   /* tela que já abriu por baixo enquanto a vinheta saía */
+async function loop(){
+  const {live, k, dur} = cena();
+  if (aberta !== k) show(k, dur);
+  aberta = null;
+  await new Promise(r => setTimeout(r, dur));
+  if (!pinned && !live) {
+    si = (si + 1) % ORDER.length;
+    if (si === 0) { cycles++; await vinheta(() => { const c = cena(); show(c.k, c.dur); aberta = c.k }) }
+  }
+  loop();
+}
+
+FX.on(() => { renderJogo(); renderAgenda(); renderTempo(); renderFrase(); mostrador() });
+FX.start().then(async () => {
+  renderJogo(true); renderParceiros(); renderTempo(); renderFrase(); mostrador();
+  setInterval(() => { mostrador(); tickJogo(); renderJogo(); renderFrase(); if (!document.querySelector('[data-k="agenda"].on')) renderAgenda() }, 1000);
+  if (FX.Q.has("destaque") || FX.Q.has("boasvindas")) { show(pinned || "jogo", 99999); await new Promise(r => setTimeout(r, 1500));
+    const ds = FX.Q.has("destaque") ? FX.activeHighlights() : [];
+    await cadeia(FX.Q.has("boasvindas") ? (FX.cfg.boas_vindas || {}) : null, ds[0]);
+    for (const d of ds.slice(1)) await cadeia(null, d) }
+  loop();
+});
+})();
+</script>
+</body>
+</html>

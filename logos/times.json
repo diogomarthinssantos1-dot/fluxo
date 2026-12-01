@@ -1,0 +1,202 @@
+{
+ "_leia": "Logos dos adversários. Chave = nome oficial; 'apelidos' = como o time pode aparecer no calendário (depois do 'vs'). 'modalidade' separa times homônimos (ex.: FURIA na Kings League e no R6). 'fundo': 'escuro' quando a logo é clara e precisa de bloco preto atrás. Para adicionar: salve o PNG em logos/times/ e crie a entrada aqui, ou só salve logos/times/<nome-em-minusculas-com-hifens>.png.",
+ "Capim FC": {
+  "logo": "logos/times/kl-capim-fc.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "Capim"
+  ],
+  "fundo": "livre"
+ },
+ "Dendele FC": {
+  "logo": "logos/times/kl-dendele-fc.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "Dendele"
+  ],
+  "fundo": "livre"
+ },
+ "DesimpaiN": {
+  "logo": "logos/times/kl-desimpain.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "Desimpain",
+   "Desimpedidos",
+   "Desimpedidos Goti",
+   "Desimpedidos x paiN",
+   "Goti"
+  ],
+  "fundo": "livre"
+ },
+ "Dibrados FC": {
+  "logo": "logos/times/kl-dibrados-fc.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "Dibrados"
+  ],
+  "fundo": "livre"
+ },
+ "Fluxo FC": {
+  "logo": "logos/times/kl-fluxo-fc.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "Fluxo"
+  ],
+  "fundo": "livre"
+ },
+ "Furia FC": {
+  "logo": "logos/times/kl-furia-fc.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "Furia",
+   "FURIA",
+   "Fúria"
+  ],
+  "fundo": "livre"
+ },
+ "G3X FC": {
+  "logo": "logos/times/kl-g3x-fc.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "G3X",
+   "G3X Brasil",
+   "Generation X"
+  ],
+  "fundo": "livre"
+ },
+ "LOUD SC": {
+  "logo": "logos/times/kl-loud-sc.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "LOUD",
+   "Loud",
+   "Loud SC"
+  ],
+  "fundo": "livre"
+ },
+ "Nyvelados FC": {
+  "logo": "logos/times/kl-nyvelados-fc.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "Nyvelados"
+  ],
+  "fundo": "livre"
+ },
+ "Podpah Funkbol Clube": {
+  "logo": "logos/times/kl-podpah-funkbol.png",
+  "modalidade": "Kings League",
+  "apelidos": [
+   "Funkbol",
+   "Podpah",
+   "Podpah Funkbol",
+   "Funkbol Clube"
+  ],
+  "fundo": "livre"
+ },
+ "Black Dragons": {
+  "logo": "logos/times/r6-black-dragons.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "BD"
+  ],
+  "fundo": "livre"
+ },
+ "FURIA": {
+  "logo": "logos/times/r6-furia.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "Furia",
+   "FURIA Esports"
+  ],
+  "fundo": "livre"
+ },
+ "FaZe Clan": {
+  "logo": "logos/times/r6-faze-clan.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "FaZe",
+   "Faze"
+  ],
+  "fundo": "livre"
+ },
+ "INTZ": {
+  "logo": "logos/times/r6-intz.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "Intz"
+  ],
+  "fundo": "livre"
+ },
+ "Imperial Esports": {
+  "logo": "logos/times/r6-imperial.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "Imperial"
+  ],
+  "fundo": "livre"
+ },
+ "LOS": {
+  "logo": "logos/times/r6-los.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "Los Grandes"
+  ],
+  "fundo": "escuro"
+ },
+ "LOUD": {
+  "logo": "logos/times/r6-loud.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "Loud"
+  ],
+  "fundo": "escuro"
+ },
+ "Lucky Five": {
+  "logo": "logos/times/r6-lucky-five.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "L5"
+  ],
+  "fundo": "livre"
+ },
+ "Team Liquid": {
+  "logo": "logos/times/r6-team-liquid.png",
+  "modalidade": "Rainbow Six",
+  "apelidos": [
+   "Liquid",
+   "Team Liquid Alienware",
+   "TL"
+  ],
+  "fundo": "escuro"
+ },
+ "ELEVATE": {
+  "logo": "logos/times/vlr-elevate.png",
+  "modalidade": "Valorant",
+  "apelidos": [
+   "Elevate",
+   "ELV"
+  ],
+  "fundo": "claro"
+ },
+ "2GAME Esports": {
+  "logo": "logos/times/vlr-2game.png",
+  "modalidade": "Valorant",
+  "apelidos": [
+   "2Game",
+   "2GAME",
+   "2Game Esports"
+  ],
+  "fundo": "livre"
+ },
+ "Team Solid": {
+  "logo": "logos/times/vlr-team-solid.png",
+  "modalidade": "Valorant",
+  "apelidos": [
+   "Solid"
+  ],
+  "fundo": "claro"
+ },
+ "_campeonatos": {
+  "sal": "escuro"
+ }
+}

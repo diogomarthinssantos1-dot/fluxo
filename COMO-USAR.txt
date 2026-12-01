@@ -1,0 +1,127 @@
+TELÃO E TESTEIRA · FLUXO W7M
+============================
+
+O QUE TEM NESTA PASTA
+  index.html ........ página inicial com as opções (telão e testeira; fundo preto é o padrão)
+  telao/ e testeira/  endereços curtos da versão online (levam para v2/)
+  abrir/ ............ atalhos que abrem cada tela em tela cheia no Chrome
+  v2/ ............... as telas e a configuração (config.js, frases.js)
+  v2/img/destaques/ . artes prontas que entram entre as voltas (ex.: Bicampeão Mundial)
+  logos/ ............ logos de times, campeonatos, modalidades e patrocinadores
+  v2/agenda-apps-script.gs ... código para o calendário atualizar ao vivo (passo 3)
+
+0. JEITO RECOMENDADO: RODAR ONLINE, NUM GITHUB DO FLUXO (gratuito)
+  Os dois computadores só abrem um link com o nome do Fluxo. Qualquer mudança publicada
+  (arte nova, config, frase, logo de time) aparece nas telas sozinha em até uns 10 minutos,
+  sem copiar pasta e sem apertar F5.
+
+  a) CRIAR A CASA, uma vez (5 minutos, com uma conta GitHub de alguém do Fluxo):
+     - github.com/organizations/new > plano Free. O nome da organização vira o link,
+       ex.: fluxo-w7m  (o GitHub avisa na hora se o nome já existe; "fluxow7m" já é de
+       outra conta).
+     - Nessa organização: New repository > nome EXATAMENTE  <nome>.github.io
+       (ex.: fluxo-w7m.github.io) > Public > Create.
+     - Suba o conteúdo do Telao-FXW7M-github.zip descompactado (tudo que está dentro da pasta,
+       não a pasta em si). Pelo GitHub Desktop: clone o repositório, cole os arquivos,
+       Commit e Push. Pelo site o limite é 100 arquivos por vez e a pasta logos tem mais.
+     - Settings > Pages > Source: Deploy from a branch > main / (root) > Save.
+
+  b) LINKS (1 ou 2 minutos depois do passo a), usando fluxo-w7m como exemplo:
+       Telão ..... https://fluxo-w7m.github.io/telao/
+       Testeira .. https://fluxo-w7m.github.io/testeira/
+     Para abrir sozinho ao ligar: deixe o link como página inicial do Chrome
+     (Configurações > Ao iniciar > Abrir uma página específica) e coloque o Chrome
+     nos itens de início do sistema. Ou use o modo quiosque:
+       Windows: chrome.exe --kiosk https://fluxo-w7m.github.io/telao/
+       Mac:     open -a "Google Chrome" --args --kiosk https://fluxo-w7m.github.io/telao/
+     Com domínio próprio do Fluxo, dá para trocar por algo como telao.fluxo... :
+     Settings > Pages > Custom domain, e um registro CNAME no DNS apontando para
+     <nome>.github.io.
+
+  c) MUDAR ALGO DEPOIS, PELO SITE DO GITHUB (sem instalar nada):
+     - Arte nova: no repositório, pasta v2/img/destaques > Add file > Upload files >
+       arraste os dois JPG > Commit changes. Depois abra v2/config.js > lápis (Edit) >
+       copie o bloco "ffws-bicampeao", troque id, datas e nomes dos arquivos > Commit changes.
+     - Frase, parceiro, tema, boas-vindas: mesma coisa, editando v2/config.js ou v2/frases.js.
+     - Time novo: suba o PNG em logos/times/ e acrescente o time em logos/times.js.
+     As telas conferem a cada 5 minutos se config.js, frases.js, times.js ou o próprio código
+     mudaram e recarregam sozinhas.
+
+  d) AGENDA: o repositório é público, então nada de senha nele. A agenda continua vindo do
+     agenda.json que o GitHub do Eduardo gera (isso não aparece em lugar nenhum da tela).
+     Com o Apps Script do passo 3, a agenda passa a vir direto do Google Agenda e o do
+     Eduardo vira só reserva.
+
+  A versão em pasta (passos 1 e 2 abaixo) continua funcionando como reserva.
+
+1. EM CADA COMPUTADOR (versão em pasta, sem hospedar)
+  - Copie esta pasta inteira para um lugar fixo e sem espaços no caminho.
+    Windows: C:\Telao    Mac: /Users/<usuário>/Telao
+  - Precisa de internet ligada (agenda e tempo vêm de lá) e do Google Chrome instalado.
+  - Desligue suspensão, protetor de tela e desligamento do monitor nas configurações do sistema.
+  - Saída de vídeo: 1920x1080 no telão e 2340x208 na testeira.
+
+2. ABRIR SOZINHO AO LIGAR
+  Use os atalhos de fundo PRETO, que é o modo de trabalho agora:
+    telao-preto  e  testeira-preto   (versão -windows.bat ou -mac.command)
+  Os de fundo claro continuam na pasta, caso precisem.
+  Windows: aperte Win+R, digite shell:startup e copie para lá um ATALHO do .bat certo
+           (botão direito no .bat > Criar atalho > mova o atalho).
+  Mac: Ajustes do Sistema > Geral > Itens de Início > + > escolha o .command certo.
+       Na primeira vez, clique com o botão direito no .command > Abrir, para o Mac liberar.
+  Para testar sem atalho: abra o index.html da pasta e escolha a tela.
+
+3. CALENDÁRIO AO VIVO (fazer uma vez só, com a conta Google que tem o calendário)
+  As telas buscam a agenda a cada 3 minutos e sempre recebem a LISTA INTEIRA, que substitui a
+  anterior: jogo novo aparece, jogo editado muda no lugar (a versão antiga não fica) e jogo
+  apagado some. Jogo repetido com o mesmo título e horário aparece uma vez só.
+  O que ainda atrasa é a fonte: hoje a agenda passa pelo GitHub do Eduardo, que lê o link iCal
+  do Google, e o Google demora horas para atualizar esse link. Por isso uma edição pode levar
+  horas para chegar. Com o Apps Script abaixo, a tela lê o calendário direto e qualquer
+  mudança aparece em até 3 minutos:
+  a) Abra script.google.com > Novo projeto. Cole todo o conteúdo de v2/agenda-apps-script.gs.
+  b) Troque COLE_AQUI_O_ID_DA_AGENDA pelo ID da agenda (Google Agenda > configurações do
+     calendário COMPETITIVO FLUXO W7M > Integrar agenda > ID da agenda).
+  c) Implantar > Nova implantação > App da Web. Executar como: Eu. Acesso: Qualquer pessoa.
+  d) Copie o link que termina em /exec e cole em "agenda_url" no arquivo v2/config.js.
+  e) Copie o config.js atualizado para os dois computadores.
+  Se o link falhar, a tela volta sozinha a usar o agenda.json do GitHub.
+  Para mudar o intervalo: "agenda_seg" no config.js (180 = 3 min, 300 = 5 min).
+
+4. COLOCAR UMA ARTE NOVA (como a do Bicampeão Mundial)
+  a) Exporte a arte em dois tamanhos, JPG:
+       telão ..... 1920 x 1080
+       testeira .. 2340 x 208
+  b) Coloque os dois arquivos em v2/img/destaques/  (nome sem espaço e sem acento,
+     ex.: lancamento-jersey-telao.jpg e lancamento-jersey-testeira.jpg).
+  c) No v2/config.js, dentro de "destaques": [ ... ], copie o bloco do "ffws-bicampeao",
+     cole logo abaixo dele e troque: id, as datas (ativo_de e ativo_ate), duracao_seg
+     e os dois caminhos em "imagens". Cuide da vírgula entre um bloco e outro.
+  d) Copie a pasta (ou só o config.js e a pasta destaques) para os dois computadores.
+  A arte entra em fatias, fica no ar o tempo de duracao_seg e sai. Fora das datas, não aparece.
+  Ordem entre as voltas: primeiro "Bem-vindo ao FXW7M", logo depois UM destaque ativo.
+  Com mais de um destaque ativo, eles revezam a cada volta, na ordem da lista (hoje:
+  Bicampeão Mundial, depois Pink Lotus, que sai do ar em 07/12).
+  Para desligar uma arte antes da data: "ativo": false.
+  Para testar na hora: abra a tela e acrescente #boasvindas=1&destaque=1 no fim do endereço.
+
+5. MUDAR CONTEÚDO
+  Tudo fica em v2/config.js (abre no Bloco de Notas ou TextEdit):
+    tema ............. "escuro" (padrão) ou "claro"; os atalhos já escolhem por conta própria
+    parceiros ........ logos, tamanhos (escala) e posições (pos)
+    boas_vindas ...... vinheta roxa "Bem-vindo ao FXW7M" (foto em v2/img/fx/bv-foto-telao.jpg)
+    destaques ........ artes e vinhetas de lançamento, com datas de início e fim
+  Frases do dia: v2/frases.js. Logos de times: logos/times.js + PNG em logos/times/.
+  Time sem logo publicado aparece num selo redondo com a "sigla" do times.js (ex.: NXT).
+  Depois de editar, copie a pasta (ou só o arquivo mudado) para os dois computadores.
+  As telas recarregam sozinhas a cada 3 horas, ou na hora com F5.
+
+6. NO CALENDÁRIO
+  Escreva a modalidade entre colchetes ou parênteses e o adversário depois de "vs":
+    [R6] SAL vs FaZe     (VLR) VCT Kickoff vs Team Solid     [LOL] CBLOL vs LOUD     [KL] vs Dendele
+  Modalidades reconhecidas: R6, VLR/Valorant, LOL/CBLOL, FF/FFWS, EA FC, KL, CS2, Delta Force,
+  Fortnite, TFT, PUBG Mobile, Rocket League, Honor of Kings.
+  Link de live na descrição ou no local do evento vira o QR code da tela "ao vivo".
+  Valorant, VCT 2027 Americas Kickoff, qualificatória Brasil: os times ainda vivos (Team Solid,
+  Next, Mafiosos, ELEVATE e 2GAME Esports) e os 8 parceiros do VCT Americas 2027 já estão
+  cadastrados; basta escrever o nome depois do "vs".

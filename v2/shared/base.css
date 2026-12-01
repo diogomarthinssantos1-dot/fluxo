@@ -1,0 +1,98 @@
+/* Base compartilhada do telão e da testeira v2: fontes, cores, metal, ícones de tempo */
+@font-face{font-family:"Inter Tight";font-style:normal;font-display:block;font-weight:100 900;src:url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter Tight";font-style:normal;font-display:block;font-weight:100 900;src:url(fonts/inter-tight-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:block;font-weight:100 800;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:block;font-weight:100 800;src:url(fonts/jetbrains-mono-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-display:block;font-weight:400;src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-display:block;font-weight:400;src:url(fonts/instrument-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+A720-A7FF}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-display:block;font-weight:400;src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-display:block;font-weight:400;src:url(fonts/instrument-serif-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+A720-A7FF}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-display:block;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-display:block;font-weight:500;src:url(fonts/cormorant-garamond-latin-ext-500-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-display:block;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-display:block;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-display:block;font-weight:600;src:url(fonts/cormorant-garamond-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+
+:root{
+  /* base branca (papel) com blocos pretos; cor só em símbolos, logos e tempo */
+  --paper:#ece9e2;
+  --paper-2:#e2ded5;
+  --ink:#0e0d10;
+  --ink-2:#1b1a1e;
+  --pink:#ff003a;            /* Red FX do brand guide */
+  --fx:#5f00e6;              /* Purple FX do brand guide */
+  --fxa:#5f00e6;
+  --violet:#a42cff;
+  --white:#f4f1ec;
+  --f-display:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --f-serif:"Instrument Serif","Times New Roman",serif;
+  --ease:cubic-bezier(.76,0,.24,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  /* cores dos símbolos */
+  --c-sun:#ffb000;--c-moon:#f0cf6a;--c-cloud:#8f9bab;--c-cloud-l:#c3cbd5;--c-storm:#5d6878;--c-rain:#2f7df6;--c-bolt:#ffc21a;--c-snow:#5fb8ff;--c-uv:#ff7a00;--c-dusk:#7b5cff;--c-hum:#16a3ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+body{font-family:var(--f-display);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+[hidden]{display:none!important}
+#fit{position:fixed;inset:0;overflow:hidden;background:#000}
+#stage{position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden}
+.ic{display:inline-block;width:1em;height:1em;fill:currentColor;vertical-align:-.12em;flex:none}
+.tnum{font-variant-numeric:tabular-nums}
+/* superfícies: dois temas. claro = papel com tinta; escuro = preto com papel. Cor só em símbolos, logos e tempo */
+:root{--sf1:#ece9e2;--sf2:#e2ded5;--sf3:#f6f4ef;--tx1:#0e0d10;--tx3:#0e0d10;--lgf:brightness(0)}
+:root[data-tema="escuro"]{--fxa:#8f52ff;--sf1:#0e0d10;--sf2:#17161a;--sf3:#1c1a21;--tx1:#ece9e2;--tx3:#ece9e2;--lgf:brightness(0) invert(1)}
+#stage{background:var(--sf1)}
+.s-paper{background:var(--sf1);color:var(--tx1);--fg:var(--tx1);--dim:color-mix(in srgb,var(--tx1) 52%,transparent);--rule:color-mix(in srgb,var(--tx1) 18%,transparent);--acc:var(--pink)}
+.s-stone{background:var(--sf2);color:var(--tx1);--fg:var(--tx1);--dim:color-mix(in srgb,var(--tx1) 52%,transparent);--rule:color-mix(in srgb,var(--tx1) 20%,transparent);--acc:var(--pink)}
+.s-black{background:var(--sf3);color:var(--tx3);--fg:var(--tx3);--dim:color-mix(in srgb,var(--tx3) 52%,transparent);--rule:color-mix(in srgb,var(--tx3) 20%,transparent);--acc:var(--pink)}
+/* logos brancos (modalidades, patrocinadores, pincel): viram tinta no tema claro */
+.mlogo,.wlogo{filter:var(--lgf)}
+/* logo de adversário: sem bloco. Só ganha um "patch" redondo quando some no fundo */
+/* logos dos adversários vazados (sem bloco nem círculo atrás); logo branca vira silhueta preta no fundo claro,
+   logo preta vira silhueta branca no fundo preto */
+.tile{display:grid;place-items:center;flex:none}
+.tile img{width:100%;height:100%;object-fit:contain;display:block}
+/* inverte a luz e devolve o matiz: logo preto vira branco e escudo escuro com detalhe claro vira claro com detalhe escuro (nada some) */
+:root:not([data-tema="escuro"]) .tile.escuro img{filter:invert(1) hue-rotate(180deg)}
+:root[data-tema="escuro"] .tile.claro img{filter:invert(1) hue-rotate(180deg)}
+/* escudo do Fluxo vazado (anel + FX): branco no fundo preto, preto no fundo claro */
+:root:not([data-tema="escuro"]) img.fxc{filter:brightness(0)}
+:root[data-tema="escuro"] .wi .cl-d{fill:#7a8597}
+.mono-badge{display:grid;place-items:center;border-radius:50%;border:2px solid currentColor;font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;line-height:1}
+.led{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--pink);box-shadow:0 0 .6em var(--pink),inset 0 -1px 1px rgba(0,0,0,.3);animation:led 1.4s ease-in-out infinite}
+@keyframes led{50%{opacity:.35;box-shadow:0 0 .2em var(--pink)}}
+
+/* ===== metal escovado: o mostrador ===== */
+.metal{position:relative;color:#121214;--fg:#121214;--dim:rgba(18,18,20,.55);--rule:rgba(18,18,20,.22);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23b)'/></svg>"),
+    linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 38%,rgba(0,0,0,.06) 70%,rgba(255,255,255,.18) 100%),
+    linear-gradient(100deg,#a9adb3 0%,#d7dadd 22%,#bfc3c8 46%,#e6e8ea 64%,#c2c6cb 82%,#a6aab0 100%);
+  background-size:600px 600px,100% 100%,100% 100%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(0,0,0,.25),inset 2px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(0,0,0,.2)}
+/* gravação: texto rebaixado no metal */
+.engr{color:rgba(18,18,20,.72);text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.screw{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3f4f5,#9da1a7 60%,#7c8087);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.6)}
+.screw::after{content:"";position:absolute;left:3px;right:3px;top:6px;height:2px;background:rgba(0,0,0,.45);transform:rotate(-35deg)}
+.groove{height:6px;border-radius:3px;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.08));box-shadow:0 1px 0 rgba(255,255,255,.6),inset 0 1px 2px rgba(0,0,0,.3);overflow:hidden}
+.groove i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff1f55,#ff5c86);box-shadow:0 0 8px #ff1f55;border-radius:3px}
+
+/* ===== ícones de tempo coloridos ===== */
+.wi{display:inline-block;width:1em;height:1em;flex:none;overflow:visible}
+.wi .sun-c{fill:var(--c-sun)}.wi .moon-c{fill:var(--c-moon)}.wi .cl{fill:var(--c-cloud)}.wi .cl-l{fill:var(--c-cloud-l)}.wi .cl-d{fill:var(--c-storm)}
+.wi .rain{fill:var(--c-rain)}.wi .bolt{fill:var(--c-bolt)}.wi .snow{fill:var(--c-snow)}.wi .fog{fill:var(--c-cloud)}
+.metal .wi .cl-l{fill:#f4f6f8}
+.wi .spin{transform-box:fill-box;transform-origin:center;animation:wspin 30s linear infinite}
+.wi .drop{transform-box:fill-box;animation:wdrop 1.6s ease-in infinite}
+.wi .drop:nth-of-type(2){animation-delay:.45s}.wi .drop:nth-of-type(3){animation-delay:.9s}
+.wi .flash{animation:wflash 3.2s steps(1) infinite}
+.wi .drift{animation:wdrift 6s ease-in-out infinite alternate}
+@keyframes wspin{to{transform:rotate(360deg)}}
+@keyframes wdrop{0%{transform:translateY(-10px);opacity:.25}20%{opacity:1}80%{opacity:1}100%{transform:translateY(18px);opacity:.25}}
+@keyframes wflash{0%,70%,80%{opacity:1}75%,85%{opacity:.15}}
+@keyframes wdrift{to{transform:translateX(10px)}}
+.ci{display:inline-block;width:1em;height:1em;flex:none}
+.ci.c-rain{fill:var(--c-rain)}.ci.c-hum{fill:var(--c-hum)}.ci.c-wind{fill:var(--c-cloud)}.ci.c-uv{fill:var(--c-uv)}.ci.c-sun{fill:var(--c-sun)}.ci.c-dusk{fill:var(--c-dusk)}
+

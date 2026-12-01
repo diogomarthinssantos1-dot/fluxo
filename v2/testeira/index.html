@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testeira Fluxo W7M · v2</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* Testeira 2340x208. Mesmo sistema do telão: sanfona com lombadas FX-01..05 e mostrador de metal fixo à direita. */
+:root{--mc:450px;--sp:52px;--open:calc(2340px - var(--mc) - 4 * var(--sp));--pad:28px}
+#acc{position:absolute;left:0;top:0;bottom:0;right:var(--mc);display:flex;overflow:hidden}
+.pn{position:relative;height:100%;width:var(--sp);flex:none;overflow:hidden;transition:width 1.1s var(--ease);box-shadow:inset 1px 0 0 rgba(14,13,16,.14)}
+.pn.on{width:var(--open)}
+.spine{position:absolute;top:0;bottom:0;left:0;width:var(--sp);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:16px 0 14px;transition:opacity .4s}
+.pn.on .spine{opacity:0}.pn:not(.on) .spine{transition-delay:.5s}
+.spine .vt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-family:var(--f-mono);font-weight:800;font-size:14px;letter-spacing:.06em}
+.spine .ic,.spine .wi,.spine .ci{font-size:28px}
+.spine b{font-weight:800;font-size:14px;letter-spacing:-.02em}
+.spine img{width:32px;height:32px;object-fit:contain}
+.inner{position:absolute;top:0;left:0;width:var(--open);height:100%;opacity:0;transition:opacity .3s;display:flex;align-items:stretch}
+.pn.on .inner{opacity:1;transition-delay:.3s}
+@keyframes rv{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(105%)}to{transform:none}}
+.pn.on .rv{animation:rv .7s var(--ease-out) both;animation-delay:calc(.45s + var(--d,0) * 80ms)}
+.pn.on .giant .gw{animation:up .9s var(--ease-out) both;animation-delay:.5s}
+.col{position:relative;flex:none;height:100%;padding:18px var(--pad);display:flex;flex-direction:column;justify-content:space-between;border-right:2px solid var(--rule)}
+.col:last-child{border-right:0}
+.lbl{font-family:var(--f-mono);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.lbl b{color:var(--fg);font-weight:800}
+.big{font-weight:800;letter-spacing:-.05em;line-height:.82}
+.giant{position:relative;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.giant .gw{position:absolute;left:var(--pad);bottom:-.02em;font-weight:800;line-height:.74;letter-spacing:-.055em;text-transform:uppercase;display:inline-block}
+.giant .kick{position:absolute;left:var(--pad);top:18px;font-family:var(--f-mono);font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.mlogo{height:46px;width:auto;max-width:190px;object-fit:contain;object-position:left center}
+
+/* jogo */
+.j-a{width:270px}
+.j-a .when{font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1}
+.j-b{width:380px;flex-direction:row;align-items:center;justify-content:center;gap:18px;border-right:2px solid var(--rule)}
+.j-b .tile,.j-b img,.j-b .mono-badge{width:124px;height:124px}
+.j-b .mono-badge{font-size:48px}
+.j-b .x{font-weight:800;font-size:30px}
+.j-d{width:390px;align-items:flex-end;text-align:right;border-left:2px solid var(--rule)}
+.j-d .lbl{display:flex;align-items:center;gap:8px}
+.j-d .n{font-weight:800;font-size:92px;letter-spacing:-.05em;line-height:.8}
+.j-d .lv{display:none;white-space:nowrap;align-items:center;gap:14px;font-weight:800;font-size:76px;letter-spacing:-.05em;line-height:.8;color:var(--pink)}
+.j-d .lv .led{width:26px;height:26px}
+.is-live .j-d .n{display:none}.is-live .j-d .lv{display:flex}.is-live .giant .gw{color:var(--pink)}
+
+/* agenda */
+.a-h{width:230px}
+.a-h .big{font-size:38px;text-transform:uppercase}
+.cell{flex:1;min-width:0}
+.cell .top{display:flex;justify-content:space-between;align-items:center}
+.cell .m{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.cell .m b{font-weight:800;font-size:44px;letter-spacing:-.045em;line-height:.8;text-transform:uppercase;white-space:nowrap;min-width:0}
+.cell .m .tile,.cell .m .mono-badge{width:68px;height:68px}
+.cell .m .mono-badge{font-size:24px}
+.cell.first{box-shadow:inset 0 4px 0 var(--pink)}
+.cell.first .rel{color:var(--pink)}
+
+/* tempo */
+.t-a{width:auto;flex-direction:row;align-items:center;gap:16px}
+.t-a .wi{font-size:156px}
+.t-a .big{font-size:150px;letter-spacing:-.07em}
+.t-b{width:470px}
+.t-b .big{font-size:38px;text-transform:uppercase;line-height:.95}
+.t-h{flex:1;flex-direction:row;padding:0;justify-content:stretch}
+.hr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-left:2px solid var(--rule)}
+.hr .lbl{color:var(--fg)}
+.hr .wi{font-size:52px}
+.hr b{font-weight:800;font-size:32px;letter-spacing:-.04em;line-height:1}
+.hr small{font-family:var(--f-mono);font-weight:700;font-size:12px;display:flex;gap:3px;align-items:center}
+.hr small .ci{font-size:12px}
+
+/* frase */
+.f-q{flex:1;min-width:0;flex-direction:row;align-items:center;gap:20px;border-right:0}
+.f-q .qm{font-family:var(--f-serif);font-size:200px;line-height:.7;color:var(--fxa);align-self:flex-start;margin-top:22px}
+.f-q p{margin:0;font-family:var(--f-serif);line-height:1;color:var(--fg)}
+.f-a{width:420px;justify-content:center;gap:10px;border-left:2px solid var(--rule)}
+.f-a i{display:block;width:48px;height:4px;background:var(--fxa)}
+.f-a b{font-weight:800;font-size:30px;letter-spacing:-.03em;text-transform:uppercase;line-height:1}
+
+/* parceiros */
+.p-l{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:0 44px 0 10px;border:0}
+.p-l .pt{flex:none;position:relative;transform:translateY(var(--y))}
+.p-l .pt img{display:block;width:100%;height:100%;object-fit:contain}
+.pn.on .p-l .pt{animation:stamp .6s cubic-bezier(.18,1.35,.4,1) both;animation-delay:calc(.6s + var(--i) * 120ms)}
+@keyframes stamp{0%{opacity:0;transform:translateY(var(--y)) scale(1.24)}60%{opacity:1}100%{opacity:1;transform:translateY(var(--y)) scale(1)}}
+
+/* mostrador de metal */
+#mc{position:absolute;right:0;top:0;bottom:0;width:var(--mc);padding:16px 30px 14px 34px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;column-gap:22px;z-index:30;border-left:1px solid rgba(0,0,0,.35)}
+#mc .screw.a{left:9px;top:9px}#mc .screw.b{right:9px;top:9px}#mc .screw.c{left:9px;bottom:9px}#mc .screw.d{right:9px;bottom:9px}
+#mc .tm{align-self:center;font-weight:800;font-size:92px;letter-spacing:-.06em;line-height:.8;color:#151517;white-space:nowrap}
+#mc .wx{align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#mc .wx .row1{display:flex;align-items:center;gap:6px}
+#mc .wx .wi{font-size:56px}
+#mc .wx b{font-weight:800;font-size:42px;letter-spacing:-.06em;line-height:.8;color:#151517}
+#mc .wx .lbl{font-size:12px;color:rgba(18,18,20,.62);text-align:right}
+#mc .foot{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:16px}
+#mc .foot .lbl{font-size:12px;color:rgba(18,18,20,.62)}
+#mc .groove{flex:1;height:5px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+  <div id="acc">
+    <section class="pn s-paper" data-k="jogo">
+      <div class="spine"><span class="vt">FX-01</span><b id="sp-j">--:--</b></div>
+      <div class="inner">
+        <div class="col j-a rv"><span class="lbl"><b>FX-01</b> · Próximo jogo</span><img class="mlogo" id="j-ml" alt="" hidden><span class="when" id="j-when"></span></div>
+        <div class="col j-b rv" style="--d:1" id="j-b"></div>
+        <div class="giant"><span class="kick" id="j-kick"></span><span class="gw" id="j-giant"></span></div>
+        <div class="col j-d rv" id="j-cdw" style="--d:2"><span class="lbl"><span class="led"></span><span id="j-cdl">Começa em</span></span><span class="n tnum" id="j-cd">00:00:00</span><span class="lv"><span class="led"></span>AO VIVO</span></div>
+      </div>
+    </section>
+    <section class="pn s-stone" data-k="agenda">
+      <div class="spine"><span class="vt">FX-02</span><span id="sp-a"></span></div>
+      <div class="inner" id="a-in"></div>
+    </section>
+    <section class="pn s-paper" data-k="tempo">
+      <div class="spine"><span class="vt">FX-03</span><span id="sp-t"></span></div>
+      <div class="inner">
+        <div class="col t-a rv"><span id="t-ic"></span><span class="big tnum" id="t-temp">--°</span></div>
+        <div class="col t-b rv" style="--d:1"><span class="lbl"><b>FX-03</b> · <span id="t-loc"></span></span><span class="big" id="t-cond">--</span><span class="lbl" id="t-sub" style="color:var(--fg)"></span></div>
+        <div class="col t-h rv" style="--d:2" id="t-h"></div>
+      </div>
+    </section>
+    <section class="pn s-black" data-k="frase">
+      <div class="spine"><span class="vt">FX-04</span><span id="sp-f"></span></div>
+      <div class="inner">
+        <div class="col f-q rv"><span class="qm">“</span><p id="f-q"></p></div>
+        <div class="col f-a rv" style="--d:2"><span class="lbl"><b>FX-04</b> · Frase do dia</span><i></i><b id="f-a"></b><span class="lbl" id="f-p"></span></div>
+      </div>
+    </section>
+    <section class="pn s-stone" data-k="parceiros">
+      <div class="spine"><span class="vt">FX-05</span><span id="sp-p"></span></div>
+      <div class="inner">
+        <div class="col rv" style="width:220px;border-right:0"><span class="lbl"><b>FX-05</b></span><span class="big" style="font-size:36px;text-transform:uppercase">Parceiros</span></div>
+        <div class="col p-l rv" style="--d:1" id="p-l"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="mc" class="metal">
+    <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+    <span class="tm tnum" id="c-tm">--:--</span>
+    <div class="wx"><div class="row1"><span id="c-ic"></span><b class="tnum" id="c-t">--°</b></div><span class="lbl engr" id="c-c"></span></div>
+    <div class="foot"><span class="lbl engr" id="c-d"></span><div class="groove"><i id="c-s"></i></div><span class="lbl engr" id="c-l">Lapa · SP</span></div>
+  </div>
+</div></div>
+
+<script src="../shared/icons.js"></script>
+<script src="../config.js"></script>
+<script src="../frases.js"></script>
+<script src="../../logos/times.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/sting.js"></script>
+<script src="../shared/welcome.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const {esc, pad, hm, icon} = FX;
+FX.stage(2340, 208);
+$("sp-a").innerHTML = icon("calendar-dots"); $("sp-p").innerHTML = icon("handshake");
+$("sp-f").innerHTML = `<svg class="ci" viewBox="0 0 256 256" style="fill:var(--fxa)">${FX_ICONS.quotes}</svg>`;
+const tile = (lg, name, cls="") => lg ? `<div class="tile ${lg.fundo} ${cls}"><img src="${lg.src}" alt=""></div>` : `<div class="mono-badge ${cls}">${esc(FX.initials(name))}</div>`;
+
+function clock(){
+  const n = FX.now(), w = FX.weather;
+  $("c-tm").textContent = hm(n); $("c-s").style.width = (n.getSeconds() / 59 * 100) + "%";
+  $("c-d").textContent = `${FX.DIAS[n.getDay()]} ${pad(n.getDate())}.${pad(n.getMonth()+1)}`;
+  $("c-l").textContent = (FX.cfg.local && FX.cfg.local.curto) || "Lapa · SP";
+  if (w) { const k = w.code + "/" + w.day; if ($("c-ic").dataset.k !== k) { $("c-ic").innerHTML = FX.wicon(w.code, w.day); $("c-ic").dataset.k = k }
+    $("c-t").textContent = Math.round(w.temp) + "°"; $("c-c").textContent = FX.wmo(w.code, w.day).label.replace("Parcialmente", "Parc.") }
+}
+
+let jKey = "";
+async function renderJogo(force){
+  const g = FX.upcoming()[0], pn = document.querySelector('[data-k="jogo"]'), live = FX.isLive(g);
+  pn.classList.toggle("is-live", live);
+  const key = g ? g.id + (live?"L":"") : "none"; if (key === jKey && !force) return; jKey = key;
+  const gw = $("j-giant");
+  if (!g) { $("j-cdw").style.visibility = "hidden"; $("j-when").textContent = "Novos jogos em breve"; $("j-kick").textContent = "Agenda"; gw.textContent = "Em breve"; $("j-b").innerHTML = ""; $("j-ml").hidden = true; return }
+  $("j-cdw").style.visibility = "";
+  const team = FX.team(g.mod);
+  const ml = $("j-ml"); ml.hidden = true; ml.onload = () => ml.hidden = false; ml.onerror = () => ml.hidden = true; ml.src = FX.modLogo(g.mod);
+  $("j-when").textContent = `${FX.dayLabel(g.t)} · ${hm(g.t)}`; $("sp-j").textContent = hm(g.t);
+  $("j-kick").textContent = g.vs ? `${team} vs.${g.camp ? " · " + g.camp : ""}` : team;
+  gw.textContent = g.opp;
+  const opp = g.vs ? await FX.oppLogo(g.opp, g.mod) : await FX.campLogo(g);
+  $("j-b").innerHTML = FX.crestImg(g.mod) + (g.vs ? `<span class="x">VS</span>${tile(opp, g.opp)}` : (opp ? tile(opp, "") : ""));
+  requestAnimationFrame(() => FX.fit(gw, gw.parentNode.clientWidth - 2*28 - 24, 168, 70));
+}
+function tick(){
+  const g = FX.upcoming()[0]; if (!g) return;
+  if (FX.isLive(g)) { $("j-cdl").textContent = `Começou ${hm(g.t)} · até ${hm(g.end)}`; return }
+  $("j-cdl").textContent = "Começa em"; $("j-cd").textContent = FX.countdown(g.t - FX.now()).big;
+}
+
+let aKey = "";
+async function renderAgenda(){
+  const up = FX.upcoming().slice(0,3), key = up.map(g => g.id).join("|");
+  if (key === aKey) { up.forEach((g,i) => { const r = document.querySelectorAll("#a-in .rel")[i]; const t = FX.isLive(g) ? "AO VIVO" : FX.relative(g.t); if (r && r.textContent !== t) r.textContent = t }); return }
+  aKey = key;
+  const logos = await Promise.all(up.map(g => g.vs ? FX.oppLogo(g.opp, g.mod) : FX.campLogo(g)));
+  $("a-in").innerHTML = `<div class="col a-h rv"><span class="lbl"><b>FX-02</b> · Agenda</span><span class="big">Na<br>sequência</span></div>` +
+    (up.map((g,i) => `<div class="col cell rv ${i===0?"first":""}" style="--d:${i+1}">
+      <div class="top"><span class="lbl" style="display:flex;align-items:center;gap:8px">${i===0?'<span class="led"></span>':""}<b>${FX.dayLabel(g.t)} · ${hm(g.t)}</b></span><span class="lbl rel">${FX.isLive(g) ? "AO VIVO" : FX.relative(g.t)}</span></div>
+      <span class="lbl" style="display:flex;align-items:center;gap:12px"><img class="mlogo" style="height:28px;max-width:96px" src="${FX.modLogo(g.mod)}" alt="" onerror="this.remove()">${esc(g.camp || g.mod)}</span>
+      <div class="m"><b>${esc(g.vs ? "vs. " + g.opp : g.opp)}</b>${g.vs ? tile(logos[i], g.opp) : (logos[i] ? tile(logos[i], "") : "")}</div>
+    </div>`).join("") || `<div class="col cell"><span class="lbl">Sem jogos no calendário</span></div>`);
+  requestAnimationFrame(() => document.querySelectorAll("#a-in .cell .m").forEach(m => { const b = m.querySelector("b"), t = m.children[1]; FX.fit(b, m.clientWidth - (t ? t.offsetWidth + 16 : 0), 44, 24) }));
+}
+
+let tKey = "";
+function renderTempo(){
+  const w = FX.weather; $("t-loc").textContent = (FX.cfg.local && FX.cfg.local.nome) || "Lapa, São Paulo"; if (!w) return;
+  const k = JSON.stringify([w.at, w.code, w.temp]); if (k === tKey) return; tKey = k;
+  const c = FX.wmo(w.code, w.day);
+  $("t-ic").innerHTML = FX.wicon(w.code, w.day); $("t-temp").textContent = Math.round(w.temp) + "°"; $("sp-t").innerHTML = FX.wicon(w.code, w.day);
+  $("t-cond").textContent = c.label; $("t-sub").textContent = `Sens. ${Math.round(w.feels)}° · Máx ${Math.round(w.max)}° · Mín ${Math.round(w.min)}° · Chuva ${w.rainToday ?? 0}%`;
+  $("t-h").innerHTML = w.hours.map(h => `<div class="hr"><span class="lbl">${pad(h.h)}H</span>${FX.wicon(h.code, h.day)}<b class="tnum">${Math.round(h.temp)}°</b><small>${FX.cicon("drop","c-rain")}${h.rain ?? 0}%</small></div>`).join("");
+}
+
+let fKey = "";
+function renderFrase(){
+  const f = FX.fraseDoDia(); if (!f || f.texto === fKey) return; fKey = f.texto;
+  const p = $("f-q"); p.textContent = f.texto; $("f-a").textContent = f.autor; $("f-p").textContent = f.papel || "";
+  const box = p.parentNode, maxW = 1732 - 420 - 2*28 - 140; let size = 64; p.style.fontSize = size + "px";
+  while (size > 26 && (p.scrollHeight > 176 || p.scrollWidth > maxW)) { size -= 2; p.style.fontSize = size + "px" }
+}
+/* proporção de cada logo (guardada); se a imagem demorar ou não informar tamanho, usa 3:1 em vez de sumir com o logo */
+const AR = new Map();
+const aspect = src => AR.has(src) ? Promise.resolve(AR.get(src)) : new Promise(r => {
+  const im = new Image(), done = v => { if (v) AR.set(src, v); r(v) };
+  const to = setTimeout(() => done(3), 4000);
+  im.onload = () => { clearTimeout(to); done(im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 3) };
+  im.onerror = () => { clearTimeout(to); done(0) };
+  im.src = src;
+});
+async function renderParceiros(){
+  /* mesmo tamanho óptico do telão (área igual), escala amortecida para caber na faixa; leve desencontro vertical */
+  const ps = (FX.cfg.parceiros || []).filter(p => p.logo), A = FX.cfg.parceiros_area_testeira || 5000;
+  const ars = await Promise.all(ps.map(p => aspect(FX.url(p.logo_testeira || p.logo))));
+  $("p-l").innerHTML = ps.map((p, i) => {
+    if (!ars[i]) return "";
+    const ar = ars[i], a = A * Math.sqrt(p.escala || 1), h = Math.min(58, Math.sqrt(a / ar)), w = h * ar;
+    return `<div class="pt" style="--i:${i};--y:${i % 2 ? 16 : -16}px;width:${Math.round(w)}px;height:${Math.round(h)}px"><img class="wlogo" src="${FX.url(p.logo_testeira || p.logo)}" alt="${esc(p.nome)}"></div>`;
+  }).join("");
+}
+
+const ORDER = ["jogo","agenda","tempo","frase","parceiros"], pinned = FX.Q.get("cena");
+let si = 0, cycles = 0;
+let vi = 0;
+/* ordem a cada volta: boas-vindas FXW7M e, logo depois, um destaque ativo (revezando entre eles, na ordem do config) */
+/* boas-vindas e destaque em sequência, sem buraco: a arte entra por cima da boas-vindas e só depois ela sai.
+   aoSair: chamado quando a última vinheta começa a sair, para a próxima tela já entrar por baixo */
+async function cadeia(bv, d, aoSair){
+  const st = $("stage");
+  if (bv && d) { const fecha = await FX.welcome(st, bv, 2340, 208, "testeira", {manter: true}); return FX.sting(st, d, 2340, 208, "testeira", {aoCobrir: fecha, aoSair}) }
+  if (bv) return FX.welcome(st, bv, 2340, 208, "testeira", {aoSair});
+  if (d) return FX.sting(st, d, 2340, 208, "testeira", {aoSair});
+}
+async function vinheta(aoSair){
+  const bv = FX.cfg.boas_vindas, ds = FX.activeHighlights();
+  return cadeia(bv && bv.ativo !== false ? bv : null, ds.length ? ds[vi++ % ds.length] : null, aoSair);
+}
+const show = k => { if (k === "parceiros") renderParceiros(); document.querySelectorAll(".pn").forEach(p => p.classList.toggle("on", p.dataset.k === k)) };
+const cena = () => { const live = FX.isLive(FX.upcoming()[0]); return {live, k: pinned || (live ? "jogo" : ORDER[si])} };
+let aberta = null;   /* tela que já abriu por baixo enquanto a vinheta saía */
+async function loop(){
+  const {live, k} = cena();
+  if (aberta !== k) show(k);
+  aberta = null;
+  const R = FX.cfg.rotacao_seg_testeira || FX.cfg.rotacao_seg || {};
+  await new Promise(r => setTimeout(r, live && !pinned ? 30000 : (R[k] || 10) * 1000));
+  if (!pinned && !live) { si = (si+1) % ORDER.length; if (si === 0) { cycles++; await vinheta(() => { const c = cena(); show(c.k); aberta = c.k }) } }
+  loop();
+}
+FX.on(() => { renderJogo(); renderAgenda(); renderTempo(); renderFrase(); clock() });
+FX.start().then(async () => {
+  renderJogo(true); renderParceiros(); renderTempo(); renderFrase(); clock();
+  setInterval(() => { clock(); tick(); renderJogo(); renderAgenda(); renderFrase() }, 1000);
+  if (FX.Q.has("destaque") || FX.Q.has("boasvindas")) { show(pinned || "jogo"); await new Promise(r => setTimeout(r, 1500));
+    const ds = FX.Q.has("destaque") ? FX.activeHighlights() : [];
+    await cadeia(FX.Q.has("boasvindas") ? (FX.cfg.boas_vindas || {}) : null, ds[0]);
+    for (const d of ds.slice(1)) await cadeia(null, d) }
+  loop();
+});
+})();
+</script>
+</body>
+</html>
